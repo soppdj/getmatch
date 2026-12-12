@@ -478,45 +478,46 @@ function exportCSV(key) {
                         </div>
                       </div>
                     </div>
-                    </div>
-                    </div>
-                    </div>
+                  </template>
+                </div>
+              </div>
+            </template>
+          </div>
+          <div class="mt-6 flex gap-3">
+            <button @click="doPrint" class="btn btn-primary flex-1">
+              <Printer class="w-4 h-4" /> Cetak / Simpan PDF
+            </button>
+            <button @click="showPrintModal = false" class="btn btn-secondary flex-1">Tutup</button>
+          </div>
+        </div>
+      </div>
+    </div>
 
-                    <div v-if="showTemplateModal" class="fixed inset-0 z-modal-backdrop bg-black/50 backdrop-blur-sm" @click="showTemplateModal = false">
-                    <div class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-modal bg-bg-tertiary rounded-2xl w-full max-w-xl mx-4 max-h-[80vh] shadow-xl animate-in" @click.stop>
-                    <div class="modal-header">
-                    <h3 class="modal-title">Pilih Template</h3>
-                    <button @click="showTemplateModal = false" class="modal-close"><X class="w-5 h-5" /></button>
-                    </div>
-                    <div class="modal-body max-h-[60vh] overflow-y-auto p-4">
-                    <p class="text-sm text-text-tertiary mb-4">Pilih template untuk memulai cepat, lalu edit sesuai kebutuhan.</p>
-                    <div class="space-y-2">
-                      <template v-for="t in TEMPLATES" :key="t.id">
-                        <button @click="useTemplate(t)" class="btn btn-outline w-full justify-start p-3 gap-3 hover:bg-primary/5">
-                          <div class="flex-1">
-                            <p class="font-medium text-text-primary">{{ t.name }}</p>
-                            <p class="text-xs text-text-tertiary">{{ t.description }}</p>
-                            <p class="text-xs text-text-tertiary mt-1">{{ t.questionCount }} Soal • {{ t.questionsPerPage }} Soal/Halaman</p>
-                          </div>
-                          <ArrowRight class="w-5 h-5 text-text-tertiary" />
-                        </button>
-                      </template>
-                    </div>
-                    </div>
-                    <div class="modal-footer">
-                    <button @click="showTemplateModal = false" class="btn btn-secondary w-full">Tutup</button>
-                    </div>
-                    </div>
-                    </div>
-                    </div>
-                    </template>
-            </div>
+    <div v-if="showTemplateModal" class="fixed inset-0 z-modal-backdrop bg-black/50 backdrop-blur-sm" @click="showTemplateModal = false">
+      <div class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-modal bg-bg-tertiary rounded-2xl w-full max-w-xl mx-4 max-h-[80vh] shadow-xl animate-in" @click.stop>
+        <div class="modal-header">
+          <h3 class="modal-title">Pilih Template</h3>
+          <button @click="showTemplateModal = false" class="modal-close"><X class="w-5 h-5" /></button>
+        </div>
+        <div class="modal-body max-h-[60vh] overflow-y-auto p-4">
+          <p class="text-sm text-text-tertiary mb-4">Pilih template untuk memulai cepat, lalu edit sesuai kebutuhan.</p>
+          <div class="space-y-2">
+            <template v-for="t in TEMPLATES" :key="t.id">
+              <button @click="useTemplate(t)" class="btn btn-outline w-full justify-start p-3 gap-3 hover:bg-primary/5">
+                <div class="flex-1">
+                  <p class="font-medium text-text-primary">{{ t.name }}</p>
+                  <p class="text-xs text-text-tertiary">{{ t.description }}</p>
+                  <p class="text-xs text-text-tertiary mt-1">{{ t.questionCount }} Soal • {{ t.questionsPerPage }} Soal/Halaman</p>
+                </div>
+                <ArrowRight class="w-5 h-5 text-text-tertiary" />
+              </button>
+            </template>
           </div>
-          <div class="modal-footer">
-            <button @click="showTemplateModal = false" class="btn btn-secondary w-full">Tutup</button>
-          </div>
-          </div>
-          </div>
-
-          </div>
-          </template>
+        </div>
+        <div class="modal-footer">
+          <button @click="showTemplateModal = false" class="btn btn-secondary w-full">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
