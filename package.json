@@ -1,0 +1,29 @@
+{
+  "name": "getmatch",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "canvas-confetti": "^1.9.4",
+    "common-tags": "^1.8.2",
+    "date-fns": "^4.4.0",
+    "idb": "^8.0.4",
+    "lucide-vue-next": "^1.0.0",
+    "pinia": "^4.1.0",
+    "upath": "^3.0.8",
+    "vue": "^3.5.47",
+    "vue-router": "^5.7.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.2",
+    "vite-plugin-pwa": "^2.0.0"
+  }
+}
