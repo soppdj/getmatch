@@ -26,10 +26,12 @@ onMounted(async () => {
 async function createSession() {
   if (!newSessionName.value.trim()) return
   try {
+    const selectedKey = answerKeys.value.find(k => k.id === selectedKeyId.value)
     await store.createExamSession({
       studentName: newSessionName.value.trim(),
       studentClass: newSessionClass.value.trim() || '-',
-      answerKeyId: selectedKeyId.value
+      answerKeyId: selectedKeyId.value,
+      questionsPerPage: selectedKey?.questionsPerPage || 10
     })
     newSessionName.value = ''
     newSessionClass.value = ''

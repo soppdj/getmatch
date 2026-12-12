@@ -4,7 +4,6 @@ export function useAnswerProcessor() {
   const isProcessing = ref(false)
   const progress = ref(0)
 
-  const QUESTION_COUNT = 25
   const OPTIONS = ['A', 'B', 'C', 'D']
 
   function preprocessImage(canvas) {
@@ -45,7 +44,7 @@ export function useAnswerProcessor() {
     return { horizontalProjections, verticalProjections }
   }
 
-  function findQuestionRegions(canvas) {
+  function findQuestionRegions(canvas, questionCount = 25) {
     const { horizontalProjections } = detectGridLines(canvas)
     const height = canvas.height
     const threshold = canvas.width * 0.3
@@ -67,7 +66,7 @@ export function useAnswerProcessor() {
       }
     }
 
-    return regions
+    return regions.slice(0, questionCount)
   }
 
   function detectMarksInRegion(canvas, region) {
@@ -101,7 +100,7 @@ export function useAnswerProcessor() {
     return marks
   }
 
-  function processAnswerSheet(canvas, answerKey) {
+  function processAnswerSheet(canvas, answerKey, questionCount = 25) {
     isProcessing.value = true
     progress.value = 0
 
@@ -109,13 +108,11 @@ export function useAnswerProcessor() {
       const processed = preprocessImage(canvas)
       progress.value = 30
 
-      const regions = findQuestionRegions(processed)
+      const regions = findQuestionRegions(processed, questionCount)
       progress.value = 50
 
       const results = {}
-      const sortedRegions = regions
-        .sort((a, b) => a.top - b.top)
-        .slice(0, QUESTION_COUNT)
+      const sortedRegions = regions.sort((a, b) => a.top - b.top)
 
       sortedRegions.forEach((region, index) => {
         const marks = detectMarksInRegion(processed, region)
@@ -192,7 +189,6 @@ export function useAnswerProcessor() {
     processAnswerSheet,
     calculateStats,
     drawOverlay,
-    QUESTION_COUNT,
     OPTIONS
   }
 }

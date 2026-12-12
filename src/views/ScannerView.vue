@@ -11,11 +11,10 @@ const router = useRouter()
 const store = useAppStore()
 
 const { video, startCamera, stopCamera, switchCamera, captureFrame, isActive, error: cameraError } = useCamera()
-const { isProcessing, progress, processAnswerSheet, QUESTION_COUNT, OPTIONS } = useAnswerProcessor()
+const { isProcessing, progress, processAnswerSheet, OPTIONS } = useAnswerProcessor()
 
 const session = ref(null)
 const currentPage = ref(1)
-const totalPages = ref(3)
 const questionsPerPage = ref(10)
 const showResult = ref(false)
 const scanResult = ref(null)
@@ -25,13 +24,16 @@ const showHelp = ref(false)
 
 const answeredQuestions = computed(() => session.value?.answeredQuestions || {})
 const answeredCount = computed(() => Object.keys(answeredQuestions.value).length)
-const remainingCount = computed(() => QUESTION_COUNT - answeredCount.value)
+const questionCount = computed(() => store.currentAnswerKey?.questionCount || 25)
+const remainingCount = computed(() => questionCount.value - answeredCount.value)
+
+const totalPages = computed(() => Math.ceil(questionCount.value / questionsPerPage.value))
 
 const pageRanges = computed(() => {
   const ranges = []
   for (let p = 1; p <= totalPages.value; p++) {
     const start = (p - 1) * questionsPerPage.value + 1
-    const end = Math.min(p * questionsPerPage.value, QUESTION_COUNT)
+    const end = Math.min(p * questionsPerPage.value, questionCount.value)
     ranges.push({ page: p, start, end, label: `${start}-${end}` })
   }
   return ranges
@@ -59,6 +61,7 @@ async function loadSession() {
     session.value = store.currentSession
     if (session.value) {
       currentPage.value = session.value.currentPage || 1
+      questionsPerPage.value = session.value.questionsPerPage || 10
     }
     await startCamera(true)
   } catch (err) {
@@ -81,7 +84,8 @@ async function handleScan() {
     return
   }
 
-  const { results, stats } = processAnswerSheet(canvas, store.currentAnswerKey.answers)
+  const questionCount = store.currentAnswerKey.questionCount || 25
+  const { results, stats } = processAnswerSheet(canvas, store.currentAnswerKey.answers, questionCount)
 
   const pageAnswers = {}
   Object.entries(results).forEach(([num, result]) => {
@@ -122,9 +126,10 @@ function prevPage() {
 async function finishSession() {
   if (!session.value) return
 
+  const questionCount = store.currentAnswerKey?.questionCount || 25
   const allAnswered = Object.keys(session.value.answeredQuestions || {}).length
-  if (allAnswered < QUESTION_COUNT) {
-    if (!confirm(`Masih ada ${QUESTION_COUNT - allAnswered} soal yang belum terjawab. Yakin ingin selesai?`)) {
+  if (allAnswered < questionCount) {
+    if (!confirm(`Masih ada ${questionCount - allAnswered} soal yang belum terjawab. Yakin ingin selesai?`)) {
       return
     }
   }
@@ -133,7 +138,7 @@ async function finishSession() {
   if (Object.keys(results).length === 0 && store.currentAnswerKey) {
     const canvas = captureFrame()
     if (canvas) {
-      const fullResult = processAnswerSheet(canvas, store.currentAnswerKey.answers)
+      const fullResult = processAnswerSheet(canvas, store.currentAnswerKey.answers, questionCount)
       await store.completeSession(fullResult.stats)
     }
   } else {
@@ -212,7 +217,7 @@ watch(() => route.params.sessionId, () => {
     </header>
 
     <main class="relative pt-28 pb-32">
-      <div class="relative aspect-[4/3] max-w-xl mx-auto">
+      <div class="relative aspect-[3/4] max-w-xl mx-auto">
         <video
           ref="video"
           class="w-full h-full object-cover"
@@ -318,7 +323,7 @@ watch(() => route.params.sessionId, () => {
             </button>
           </div>
 
-          <p class="text-center text-xs text-white/50 mt-3">Total: {{ answeredCount }}/{{ QUESTION_COUNT }} soal terjawab • {{ remainingCount }} tersisa</p>
+          <p class="text-center text-xs text-white/50 mt-3">Total: {{ answeredCount }}/{{ questionCount }} soal terjawab • {{ remainingCount }} tersisa</p>
         </div>
       </div>
     </main>

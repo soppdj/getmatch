@@ -64,6 +64,7 @@ export async function initializeDefaultData() {
         21: 'A', 22: 'B', 23: 'C', 24: 'D', 25: 'A'
       },
       questionCount: 25,
+      questionsPerPage: 10,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     }
@@ -95,6 +96,7 @@ export const AnswerKeyService = {
     const newKey = {
       ...key,
       id: key.id || crypto.randomUUID(),
+      questionsPerPage: key.questionsPerPage || 10,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     }
@@ -135,6 +137,7 @@ export const ExamSessionService = {
       id: session.id || crypto.randomUUID(),
       status: 'in_progress',
       currentPage: 1,
+      questionsPerPage: session.questionsPerPage || 10,
       answeredQuestions: {},
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
@@ -158,7 +161,8 @@ export const ExamSessionService = {
     if (!session) throw new Error('Sesi ujian tidak ditemukan')
 
     const answeredQuestions = { ...session.answeredQuestions, ...pageAnswers }
-    const currentPage = Math.max(session.currentPage, ...Object.keys(pageAnswers).map(Number).filter(k => !isNaN(k)).map(q => Math.ceil(q / 10)))
+    const qpp = session.questionsPerPage || 10
+    const currentPage = Math.max(session.currentPage, ...Object.keys(pageAnswers).map(Number).filter(k => !isNaN(k)).map(q => Math.ceil(q / qpp)))
 
     const updated = {
       ...session,
